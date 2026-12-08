@@ -170,6 +170,18 @@ public class Element extends Node implements Iterable<Element> {
     }
 
     /**
+     * Get the heading level for the specified element name, or {@code 0} if it is not a heading.
+     * @param elementName the element name to check
+     * @return the heading level from 1 to 6, or 0
+     */
+    public int headingLevel(String elementName) {
+        if (elementName == null || elementName.length() != 2 || (elementName.charAt(0) != 'h' && elementName.charAt(0) != 'H'))
+            return 0;
+        char level = elementName.charAt(1);
+        return level >= '1' && level <= '6' ? level - '0' : 0;
+    }
+
+    /**
      * Get the normalized name of this Element's tag. For e.g., {@code <DIV>} and {@code <div>} both have a
      * normal name of {@code div}. See {@link Tag#normalName()}.
      * @return normal name

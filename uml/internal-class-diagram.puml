@@ -1,0 +1,170 @@
+@startuml
+title Klassdiagram – org.jsoup.internal
+
+left to right direction
+skinparam packageStyle rectangle
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+package "org.jsoup.internal" {
+    class ControllableInputStream {
+        - buff: SimpleBufferedInput
+        - maxSize: int
+        - remaining: int
+        - progress: ProgressState<?>
+        + wrap(in: InputStream, maxSize: int): ControllableInputStream
+        + read(...): int
+        + onProgress(...): ControllableInputStream
+        + timeout(...): ControllableInputStream
+    }
+
+    class LineMap {
+        - lineStarts: int[]
+        - size: int
+        + addLineStart(pos: int): void
+        + complete(): void
+        + lineNumber(pos: int): int
+        + columnNumber(pos: int): int
+    }
+
+    class NamespaceBindings {
+        - bindings: HashMap<String, String>
+        - changes: ArrayDeque<NamespaceChange>
+        + pushScope(): void
+        + popScope(): void
+        + put(prefix: String, namespace: String): void
+        + get(prefix: String): String?
+        + applyDeclarations(attributes: Attributes): void
+    }
+
+    class "NamespaceBindings.NamespaceChange" as NamespaceChange {
+        - prefix: String
+        - previousValue: String?
+        - restore(bindings: HashMap): void
+    }
+
+    class Normalizer <<utility>> {
+        + lowerCase(input: String?): String
+        + asciiLowerCase(input: String?): String
+        + asciiLowerCase(c: char): char
+        + equalsIgnoreAsciiCase(first: String, second: String?): boolean
+    }
+
+    abstract class QuietAppendable {
+        + append(csq: CharSequence): QuietAppendable
+        + append(c: char): QuietAppendable
+        + append(chars: char[], offset: int, len: int): QuietAppendable
+        + wrap(a: Appendable): QuietAppendable
+    }
+
+    class "QuietAppendable.BaseAppendable" as BaseAppendable {
+        - a: Appendable
+        - quiet(action: Action): BaseAppendable
+    }
+
+    interface "QuietAppendable.BaseAppendable.Action" as Action {
+        + append(): void
+    }
+
+    class "QuietAppendable.StringBuilderAppendable" as StringBuilderAppendable {
+        - sb: StringBuilder
+        + append(csq: CharSequence): StringBuilderAppendable
+        + append(c: char): StringBuilderAppendable
+        + toString(): String
+    }
+
+    class SharedConstants <<utility>> {
+        + DefaultBufferSize: int
+        + UserDataKey: String
+        + RangeSpansKey: String
+        + XmlnsAttr: String
+    }
+
+    class SimpleBufferedInput {
+        - byteBuf: byte[]?
+        - bufPos: int
+        - bufLength: int
+        - capped: boolean
+        ~ BufferPool: SoftPool<byte[]>
+        + read(): int
+        + read(dest: byte[], offset: int, desiredLen: int): int
+        ~ capRemaining(newRemaining: int): void
+        ~ uncap(): void
+        + close(): void
+    }
+
+    class SimpleStreamReader {
+        - in: InputStream
+        - decoder: CharsetDecoder
+        - byteBuf: ByteBuffer?
+        + read(charArray: char[], off: int, len: int): int
+        + close(): void
+    }
+
+    class SoftPool<T> {
+        - initializer: Supplier<T>
+        ~ threadLocalStack: ThreadLocal<SoftReference<ArrayDeque<T>>>
+        + borrow(): T
+        + release(value: T): void
+    }
+
+    class StringUtil <<utility>> {
+        - BuilderPool: SoftPool<StringBuilder>
+        + join(strings: Collection, sep: String): String
+        + padding(width: int): String
+        + resolve(baseUrl: String, relUrl: String): String
+        + borrowBuilder(): StringBuilder
+        + releaseBuilder(sb: StringBuilder): String
+        + joining(delimiter: String): Collector
+    }
+
+    class "StringUtil.StringJoiner" as StringJoiner {
+        - sb: StringBuilder?
+        - separator: String
+        - first: boolean
+        + add(stringy: Object): StringJoiner
+        + append(stringy: Object): StringJoiner
+        + complete(): String
+    }
+}
+
+package "java.io" {
+    abstract class FilterInputStream
+    abstract class Reader
+    interface Appendable
+}
+
+package "org.jsoup" {
+    interface Progress<T>
+    class SerializationException
+}
+
+package "org.jsoup.nodes" {
+    class Attributes
+    class Attribute
+}
+
+FilterInputStream <|-- ControllableInputStream
+FilterInputStream <|-- SimpleBufferedInput
+Reader <|-- SimpleStreamReader
+QuietAppendable <|-- BaseAppendable
+QuietAppendable <|-- StringBuilderAppendable
+
+ControllableInputStream "1" *-- "1" SimpleBufferedInput : buff
+ControllableInputStream "1" *-- "0..1" ProgressState : progress
+ProgressState ..> Progress : callback
+NamespaceBindings "1" *-- "0..*" NamespaceChange : changes
+NamespaceBindings ..> Attributes : applyDeclarations
+NamespaceBindings ..> Attribute : reads declarations
+BaseAppendable ..> Action : invokes
+BaseAppendable ..> SerializationException : wraps IOException
+
+ControllableInputStream ..> SimpleBufferedInput : shared BufferPool
+SimpleStreamReader ..> SimpleBufferedInput : shared BufferPool
+SimpleBufferedInput ..> SoftPool : BufferPool
+StringUtil ..> SoftPool : BuilderPool
+StringJoiner ..> StringUtil : borrows / releases builder
+ControllableInputStream ..> SharedConstants : DefaultBufferSize
+SimpleBufferedInput ..> SharedConstants : DefaultBufferSize
+
+@enduml
