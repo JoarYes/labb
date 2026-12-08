@@ -1,9 +1,8 @@
-package org.jsoup.nodes;
+package org.jsoup.labb;
 
 import org.jsoup.Jsoup;
-import org.jsoup.parser.ParseSettings;
-import org.jsoup.parser.Parser;
-import org.junit.jupiter.api.BeforeEach;
+import org.jsoup.nodes.Document;
+import org.jsoup.nodes.Element;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
