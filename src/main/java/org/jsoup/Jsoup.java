@@ -18,7 +18,7 @@ import java.nio.file.Path;
 import static org.jsoup.internal.SharedConstants.DummyUri;
 
 /**
- The core public access point to the jsoup functionality.
+ The public access point to the jsoup functionality.
 
  @author Jonathan Hedley */
 
