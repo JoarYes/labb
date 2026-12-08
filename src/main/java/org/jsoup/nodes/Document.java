@@ -203,6 +203,25 @@ public class Document extends Element {
     private static final Evaluator titleEval = new Evaluator.Tag("title");
 
     /**
+     Get an outline of the document's headings.
+     @return headings in document order, with two spaces of indentation for each level below {@code <h1>}
+     */
+    public String outline() {
+        StringBuilder outline = new StringBuilder();
+        boolean firstHeading = true;
+        for (Element heading : select("h1, h2, h3, h4, h5, h6")) {
+            if (!firstHeading)
+                outline.append('\n');
+            firstHeading = false;
+            int indentation = heading.tagName().charAt(1) - '1';
+            for (int i = 0; i < indentation; i++)
+                outline.append("  ");
+            outline.append(heading.text());
+        }
+        return outline.toString();
+    }
+
+    /**
      Set the document's {@code title} element. Updates the existing element, or adds {@code title} to {@code head} if
      not present
      @param title string to set as title

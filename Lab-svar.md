@@ -36,3 +36,13 @@ AI:n kunde slutföra uppgiften och gjorde ett diagram i plantuml format. Den gav
 Uppgift 1 
 
 AI:n lyckades utföra uppgiften på första försöket och testfallen fungerade bra. Inga extra variabler skapades så säkerheten äventyrades inte.
+
+Uppgift 2
+
+AI:n lyckades med uppgiften på första försöket, funktionaliteten fungerar som förfrågat och säkerheten kompromissas inte
+
+# Reflektion
+
+1. I mitt fall gjorde AI:n inga fel alls, kan vara något att hålla koll på vid större ändringar men så länge prompten är tydlig gör AI:n ett väldigt bra jobb för sig
+2. Jag gick igenom funktionaliteten som den hade implementerat själv och jag hade också gjort testerna för att få ett hum om att det fungerade någorlunda innan jag grävde djupare i koden
+3. I princip allt som vi har lärt oss, även om AI:n kan göra väldigt bra ifrån sig finns det alltid en chans att den gör ett fel, och om man inte kan förstå koden den har gjort kan man inte heller prompta en fix till den
